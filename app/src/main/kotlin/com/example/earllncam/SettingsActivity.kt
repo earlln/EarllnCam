@@ -1,6 +1,7 @@
 package com.example.earllncam
 
 import android.os.Bundle
+import com.example.earllncam.update.AppUpdater
 import android.view.View
 import android.widget.Button
 import android.widget.NumberPicker
@@ -58,7 +59,12 @@ class SettingsActivity : AppCompatActivity() {
         recordAudioSwitch.isChecked = settings.recordAudio
         keepOnlyLatestSwitch.isChecked = settings.keepOnlyLatest
 
-        findViewById<TextView>(R.id.versionText).text = AppVersion.label(this)
+        // 버전 글자를 누르면 새 버전 확인 (GitHub Releases)
+        findViewById<TextView>(R.id.versionText).apply {
+            text = AppVersion.label(this@SettingsActivity) + "\n눌러서 업데이트 확인"
+            setOnClickListener { AppUpdater.checkNow(this@SettingsActivity, UPDATE_REPO) }
+        }
+        AppUpdater.checkOnLaunch(this, UPDATE_REPO)
 
         findViewById<Button>(R.id.saveButton).setOnClickListener { save() }
     }
@@ -86,5 +92,14 @@ class SettingsActivity : AppCompatActivity() {
 
         Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show()
         finish()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppUpdater.onResume(this) // '설치 허용' 설정에서 돌아오면 이어서 설치
+    }
+
+    companion object {
+        const val UPDATE_REPO = "earlln/EarllnCam"
     }
 }
