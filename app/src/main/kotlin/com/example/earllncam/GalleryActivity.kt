@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import com.example.earllncam.update.AppUpdater
 import android.util.Size
 import android.view.LayoutInflater
 import android.view.View
@@ -61,6 +62,8 @@ class GalleryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_gallery)
+        // 촬영 화면(MainActivity)은 바로 찍기 시작하므로 새 버전 확인은 갤러리·설정에서만
+        AppUpdater.checkOnLaunch(this, SettingsActivity.UPDATE_REPO)
 
         listView = findViewById(R.id.mediaList)
         emptyView = findViewById(R.id.emptyGroup)
@@ -77,6 +80,11 @@ class GalleryActivity : AppCompatActivity() {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
         if (missing.isNotEmpty()) requestReadPermission.launch(missing.toTypedArray())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppUpdater.onResume(this)
     }
 
     override fun onStart() {
